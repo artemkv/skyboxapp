@@ -16,6 +16,9 @@ export enum EventType {
     AppConfigSaved,
     AppConfigSavingFailed,
 
+    AppConfigEditRequested,
+    GuardInputKeyPressed,
+
     FolderMetaLoaded,
     FolderMetaLoadingFailed,
 
@@ -75,6 +78,15 @@ export interface AppConfigSavingFailedEvent {
     err: string;
 }
 
+export interface AppConfigEditRequestedEvent {
+    type: EventType.AppConfigEditRequested;
+}
+
+export interface GuardInputKeyPressedEvent {
+    type: EventType.GuardInputKeyPressed;
+    key: string;
+}
+
 export interface FolderMetaLoadedEvent {
     type: EventType.FolderMetaLoaded;
     meta: FolderMeta;
@@ -126,6 +138,8 @@ export type AppEvent =
     | AppConfigSubmittedEvent
     | AppConfigSavedEvent
     | AppConfigSavingFailedEvent
+    | AppConfigEditRequestedEvent
+    | GuardInputKeyPressedEvent
     | FolderMetaLoadedEvent
     | FolderMetaLoadingFailedEvent
     | FileDownloadRequestedEvent

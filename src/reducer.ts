@@ -1,4 +1,4 @@
-import { handleAppConfigLoaded, handleAppConfigLoadingFailed, handleAppConfigSaved, handleAppConfigSavingFailed, handleAppConfigSubmitted, handleBackButtonClicked, handleFileContentLoaded, handleFileDownloaded, handleFileDownloadFailed, handleFileDownloadRequested, handleFolderMetaLoaded, handleFolderMetaLoadingFailed, handleLocationUpdatedEvent, handleNavigationRequested, handleOpeningFileFailed } from "./business";
+import { handleAppConfigEditRequested, handleAppConfigLoaded, handleAppConfigLoadingFailed, handleAppConfigSaved, handleAppConfigSavingFailed, handleAppConfigSubmitted, handleBackButtonClicked, handleFileContentLoaded, handleFileDownloaded, handleFileDownloadFailed, handleFileDownloadRequested, handleFolderMetaLoaded, handleFolderMetaLoadingFailed, handleGuardInputKeyPressed, handleLocationUpdatedEvent, handleNavigationRequested, handleOpeningFileFailed } from "./business";
 import { AppCommand, DoNothing } from "./commands";
 import { AppEvent, EventType } from "./events";
 import { AppState } from "./model";
@@ -42,6 +42,13 @@ export const Reducer = (
     }
     if (event.type == EventType.AppConfigSavingFailed) {
         return handleAppConfigSavingFailed(state, event);
+    }
+
+    if (event.type == EventType.AppConfigEditRequested) {
+        return handleAppConfigEditRequested(state);
+    }
+    if (event.type == EventType.GuardInputKeyPressed) {
+        return handleGuardInputKeyPressed(state, event);
     }
 
     if (event.type == EventType.FolderMetaLoaded) {

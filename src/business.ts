@@ -6,7 +6,7 @@ import { LoadFolderMeta } from "./commands/loadFolderMeta";
 import { OpenFile } from "./commands/openFile";
 import { ReadeFileContent } from "./commands/readFileContent";
 import { SaveAppConfig } from "./commands/saveAppConfig";
-import { AppConfigLoadedEvent, AppConfigLoadingFailedEvent, AppConfigSavingFailedEvent, AppConfigSubmittedEvent, FileContentLoadedEvent, FileDownloadedEvent, FileDownloadFailedEvent, FileDownloadRequestedEvent, FolderMetaLoadedEvent, FolderMetaLoadingFailedEvent, LocationUpdatedEvent, NavigationRequestedEvent, OpeningFileFailedEvent } from "./events";
+import { AppConfigLoadedEvent, AppConfigLoadingFailedEvent, AppConfigSavingFailedEvent, AppConfigSubmittedEvent, FileContentLoadedEvent, FileDownloadedEvent, FileDownloadFailedEvent, FileDownloadRequestedEvent, FolderMetaLoadedEvent, FolderMetaLoadingFailedEvent, GuardInputKeyPressedEvent, LocationUpdatedEvent, NavigationRequestedEvent, OpeningFileFailedEvent } from "./events";
 import { AppState, FileTreeNode, FileTreeNode_File, FileTreeNode_Folder, FolderMeta, InAppState, RouteType, TreeNodeType, ViewType } from "./model";
 import { JustState } from "./reducer";
 import { getRoute, HOME_ROUTE } from "./routing";
@@ -171,6 +171,84 @@ export const handleAppConfigSavingFailed = (
         }
     };
     return JustState(newState);
+};
+
+export const handleAppConfigEditRequested = (
+    state: AppState,
+): [AppState, AppCommand] => {
+    if (state.inAppState.state == InAppState.Ready) {
+        const newState: AppState = {
+            ...state,
+            inAppState: {
+                state: InAppState.AppConfigGuard,
+                appConfig: state.inAppState.appConfig,
+                input: "",
+            }
+        };
+        return JustState(newState);
+    }
+    return JustState(state);
+};
+
+export const handleGuardInputKeyPressed = (
+    state: AppState,
+    event: GuardInputKeyPressedEvent
+): [AppState, AppCommand] => {
+    if (state.inAppState.state == InAppState.AppConfigGuard) {
+        if (event.key == "#") {
+            if (!state.inAppState.appConfig.pinCode ||
+                state.inAppState.input == state.inAppState.appConfig.pinCode) {
+                // go to editor
+                const newState: AppState = {
+                    ...state,
+                    inAppState: {
+                        state: InAppState.AppConfigEditor,
+                        appConfig: state.inAppState.appConfig,
+                    }
+                };
+                return JustState(newState);
+            } else {
+                // reset guard
+                const newState: AppState = {
+                    ...state,
+                    inAppState: {
+                        state: InAppState.AppConfigGuard,
+                        appConfig: state.inAppState.appConfig,
+                        input: "",
+                    }
+                };
+                return JustState(newState);
+            }
+        }
+
+        // update input
+        let newInput = state.inAppState.input;
+        if (event.key == "0" ||
+            event.key == "1" ||
+            event.key == "2" ||
+            event.key == "3" ||
+            event.key == "4" ||
+            event.key == "5" ||
+            event.key == "6" ||
+            event.key == "7" ||
+            event.key == "8" ||
+            event.key == "9") {
+            newInput += event.key;
+        }
+        if (event.key == "C" && newInput.length > 0) {
+            newInput = newInput.substring(0, newInput.length - 1);
+        }
+
+        const newState: AppState = {
+            ...state,
+            inAppState: {
+                ...state.inAppState,
+                input: newInput
+            }
+        };
+        return JustState(newState);
+    }
+    return JustState(state);
 };
 
 export const handleFolderMetaLoaded = (

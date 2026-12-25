@@ -13,6 +13,7 @@ export interface AwsConfig {
 }
 
 export interface AppConfig {
+    pinCode: string;
     awsConfig: AwsConfig;
     // TODO: should support multiple configs for multiple device ids
     // TODO: and being able to switch between devices
@@ -20,6 +21,7 @@ export interface AppConfig {
 }
 
 export const EmptyAppConfig: AppConfig = {
+    pinCode: "",
     awsConfig: {
         region: "",
         accessKey: "",
@@ -128,6 +130,8 @@ export enum InAppState {
     AppConfigLoadingFailed,
     AppConfigSaving,
     AppConfigSavingFailed,
+    AppConfigGuard,
+    AppConfigEditor,
     FolderMetaLoading,
     FolderMetaLoadingFailed,
     Ready,
@@ -150,6 +154,17 @@ export interface InAppState_AppConfigSavingFailed {
     state: InAppState.AppConfigSavingFailed;
     appConfig: AppConfig;
     err: string;
+}
+
+export interface InAppState_AppConfigGuard {
+    state: InAppState.AppConfigGuard;
+    appConfig: AppConfig;
+    input: string;
+}
+
+export interface InAppState_AppConfigEditor {
+    state: InAppState.AppConfigEditor;
+    appConfig: AppConfig;
 }
 
 export interface InAppState_FolderMetaLoading {
@@ -176,6 +191,8 @@ export type InAppStateCurrent =
     | InAppState_AppConfigLoadingFailed
     | InAppState_AppConfigSaving
     | InAppState_AppConfigSavingFailed
+    | InAppState_AppConfigGuard
+    | InAppState_AppConfigEditor
     | InAppState_FolderMetaLoading
     | InAppState_FolderMetaLoadingFailed
     | InAppState_Ready;

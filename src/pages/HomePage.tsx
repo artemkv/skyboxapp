@@ -1,13 +1,14 @@
 import './HomePage.css';
 import { EmptyAppConfig, InAppState, InAppStateCurrent, ViewType } from '../model';
 import { Dispatch } from '../hooks/useReducer';
-import { AppEvent } from '../events';
+import { AppEvent, EventType } from '../events';
 import ProgressIndicator from '../components/ProgressIndicator';
 import FolderView from '../components/FolderView';
 import ConfigView from '../components/ConfigView';
 import TextPreview from '../components/TextPreview';
 import { settingsOutline } from 'ionicons/icons';
 import { IonIcon } from '@ionic/react';
+import GuardView from '../components/GuardView';
 
 interface HomePageProps {
   inAppState: InAppStateCurrent;
@@ -30,6 +31,15 @@ const HomePage: React.FC<HomePageProps> = (props) => {
     inAppState.state == InAppState.AppConfigSavingFailed
   ) {
     return <ConfigView appConfig={EmptyAppConfig} dispatch={dispatch} />
+  }
+
+  if (inAppState.state == InAppState.AppConfigGuard) {
+    return <GuardView inputLength={inAppState.input.length} dispatch={dispatch} />
+  }
+
+  if (inAppState.state == InAppState.AppConfigEditor) {
+    // TODO: pass real config
+    return <ConfigView appConfig={inAppState.appConfig} dispatch={dispatch} />;
   }
 
   // TODO: better error view
@@ -57,13 +67,19 @@ const HomePage: React.FC<HomePageProps> = (props) => {
     showProgress = true;
   }
 
+  const onSettingsClick = () => {
+    dispatch({
+      type: EventType.AppConfigEditRequested,
+    });
+  };
+
   // TODO: rename pendingDownload
   return <div className='home-container'>
     <div className="home-header">
       <div className="header-panel-left">
       </div>
       <div className="header-panel-right">
-        <button className="header-icon-container">
+        <button className="header-icon-container" onClick={onSettingsClick}>
           <IonIcon className="header-icon" icon={settingsOutline} />
         </button>
       </div>
