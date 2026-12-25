@@ -168,6 +168,8 @@ export interface InAppState_AppConfigEditor {
 export interface InAppState_FolderMetaLoading {
     state: InAppState.FolderMetaLoading;
     appConfig: AppConfig;
+    currentDeviceId: string;
+    currentDeviceConfig: SkyboxConfig;
 }
 
 export interface InAppState_FolderMetaLoadingFailed {
@@ -179,6 +181,8 @@ export interface InAppState_FolderMetaLoadingFailed {
 export interface InAppState_Ready {
     state: InAppState.Ready;
     appConfig: AppConfig;
+    currentDeviceId: string;
+    currentDeviceConfig: SkyboxConfig;
     fileTree: FileTreeNode;
     view: CurrentView;
     errors: string[];

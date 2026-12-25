@@ -9,6 +9,7 @@ import TextPreview from '../components/TextPreview';
 import { settingsOutline } from 'ionicons/icons';
 import { IonIcon } from '@ionic/react';
 import GuardView from '../components/GuardView';
+import DeviceSelector from '../components/DeviceSelector';
 
 interface HomePageProps {
   inAppState: InAppStateCurrent;
@@ -75,6 +76,8 @@ const HomePage: React.FC<HomePageProps> = (props) => {
       dispatch={dispatch} />;
   }
 
+  const deviceIds = inAppState.appConfig.skyboxConfigs.map(x => x.deviceId);
+
   const onSettingsClick = () => {
     dispatch({
       type: EventType.AppConfigEditRequested,
@@ -85,6 +88,9 @@ const HomePage: React.FC<HomePageProps> = (props) => {
   return <div className='home-container'>
     <div className="home-header">
       <div className="header-panel-left">
+        {inAppState.state == InAppState.Ready ?
+          <DeviceSelector deviceId={inAppState.currentDeviceId} deviceIds={deviceIds} dispatch={dispatch} />
+          : null}
       </div>
       <div className="header-panel-right">
         <button className="header-icon-container" onClick={onSettingsClick}>

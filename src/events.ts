@@ -29,6 +29,8 @@ export enum EventType {
     OpeningFileFailed,
     FileContentLoaded,
     FileContentLoadingFailed,
+
+    ChangeDeviceRequested,
 }
 
 export interface NeverEvent {
@@ -128,6 +130,11 @@ export interface FileContentLoadingFailedEvent {
     err: string;
 }
 
+export interface ChangeDeviceRequestedEvent {
+    type: EventType.ChangeDeviceRequested;
+    deviceId: string;
+}
+
 export type AppEvent =
     | NeverEvent
     | NavigationRequestedEvent
@@ -147,4 +154,5 @@ export type AppEvent =
     | FileDownloadFailedEvent
     | OpeningFileFailedEvent
     | FileContentLoadedEvent
-    | FileContentLoadingFailedEvent;
+    | FileContentLoadingFailedEvent
+    | ChangeDeviceRequestedEvent;

@@ -6,7 +6,7 @@ import { LoadFolderMeta } from "./commands/loadFolderMeta";
 import { OpenFile } from "./commands/openFile";
 import { ReadeFileContent } from "./commands/readFileContent";
 import { SaveAppConfig } from "./commands/saveAppConfig";
-import { AppConfigLoadedEvent, AppConfigLoadingFailedEvent, AppConfigSavingFailedEvent, AppConfigSubmittedEvent, FileContentLoadedEvent, FileDownloadedEvent, FileDownloadFailedEvent, FileDownloadRequestedEvent, FolderMetaLoadedEvent, FolderMetaLoadingFailedEvent, GuardInputKeyPressedEvent, LocationUpdatedEvent, NavigationRequestedEvent, OpeningFileFailedEvent } from "./events";
+import { AppConfigLoadedEvent, AppConfigLoadingFailedEvent, AppConfigSavingFailedEvent, AppConfigSubmittedEvent, ChangeDeviceRequestedEvent, FileContentLoadedEvent, FileDownloadedEvent, FileDownloadFailedEvent, FileDownloadRequestedEvent, FolderMetaLoadedEvent, FolderMetaLoadingFailedEvent, GuardInputKeyPressedEvent, LocationUpdatedEvent, NavigationRequestedEvent, OpeningFileFailedEvent } from "./events";
 import { AppState, FileTreeNode, FileTreeNode_File, FileTreeNode_Folder, FolderMeta, InAppState, RouteType, TreeNodeType, ViewType } from "./model";
 import { JustState } from "./reducer";
 import { getRoute, HOME_ROUTE } from "./routing";
@@ -102,17 +102,33 @@ export const handleAppConfigLoaded = (
     state: AppState,
     event: AppConfigLoadedEvent
 ): [AppState, AppCommand] => {
+    const deviceConfigs = event.appConfig.skyboxConfigs;
+    const deviceConfig = deviceConfigs.length > 0 ? event.appConfig.skyboxConfigs[0] : null;
+    // TODO: revisit. Maybe not the right level to handle this
+    if (!deviceConfig) {
+        const newState: AppState = {
+            ...state,
+            inAppState: {
+                state: InAppState.FolderMetaLoadingFailed,
+                appConfig: event.appConfig,
+                err: "Device config not found"
+            }
+        };
+        return JustState(newState);
+    }
+
     const nextCommandSeq = state.commandSeq + 1;
     const newState: AppState = {
         ...state,
         commandSeq: nextCommandSeq,
         inAppState: {
             state: InAppState.FolderMetaLoading,
-            appConfig: event.appConfig
+            appConfig: event.appConfig,
+            currentDeviceConfig: deviceConfig,
+            currentDeviceId: deviceConfig.deviceId
         }
     };
-    // TODO: pick the right device
-    return [newState, LoadFolderMeta(nextCommandSeq, event.appConfig.skyboxConfigs[0])];
+    return [newState, LoadFolderMeta(nextCommandSeq, deviceConfig)];
 };
 
 export const handleAppConfigLoadingFailed = (
@@ -267,6 +283,8 @@ export const handleFolderMetaLoaded = (
             inAppState: {
                 state: InAppState.Ready,
                 appConfig: state.inAppState.appConfig,
+                currentDeviceConfig: state.inAppState.currentDeviceConfig,
+                currentDeviceId: state.inAppState.currentDeviceId,
                 fileTree: fileTree,
                 view: {
                     type: ViewType.FolderView,
@@ -319,8 +337,7 @@ export const handleFileDownloadRequested = (
             }
         };
         return [newState,
-            // TODO: pick the right device
-            DownloadFile(nextCommandSeq, state.inAppState.appConfig.skyboxConfigs[0], event.fileNode)];
+            DownloadFile(nextCommandSeq, state.inAppState.currentDeviceConfig, event.fileNode)];
     }
     return JustState(state);
 };
@@ -421,6 +438,42 @@ export const handleFileContentLoaded = (
             };
             return JustState(newState);
         }
+    }
+    return JustState(state);
+};
+
+export const handleChangeDeviceRequested = (
+    state: AppState,
+    event: ChangeDeviceRequestedEvent
+): [AppState, AppCommand] => {
+    if (state.inAppState.state == InAppState.Ready) {
+        const deviceConfigs = state.inAppState.appConfig.skyboxConfigs.filter(x => x.deviceId == event.deviceId);
+        const deviceConfig = deviceConfigs.length > 0 ? deviceConfigs[0] : null;
+        // TODO: revisit. Duplicated from handleAppConfigLoaded
+        if (!deviceConfig) {
+            const newState: AppState = {
+                ...state,
+                inAppState: {
+                    state: InAppState.FolderMetaLoadingFailed,
+                    appConfig: state.inAppState.appConfig,
+                    err: "Device config not found"
+                }
+            };
+            return JustState(newState);
+        }
+
+        const nextCommandSeq = state.commandSeq + 1;
+        const newState: AppState = {
+            ...state,
+            commandSeq: nextCommandSeq,
+            inAppState: {
+                state: InAppState.FolderMetaLoading,
+                appConfig: state.inAppState.appConfig,
+                currentDeviceConfig: deviceConfig,
+                currentDeviceId: deviceConfig.deviceId
+            }
+        };
+        return [newState, LoadFolderMeta(nextCommandSeq, deviceConfig)];
     }
     return JustState(state);
 };
