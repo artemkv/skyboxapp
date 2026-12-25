@@ -1,7 +1,7 @@
 import { LoadAppConfig } from "./commands/loadAppConfig";
 import { AppEvent } from "./events";
 import { Command } from "./hooks/useReducer";
-import { AppConfig, FileTreeNode_File } from "./model";
+import { AppConfig, FileTreeNode_File, SkyboxConfig } from "./model";
 
 export enum CommandType {
     DoNothing,
@@ -64,12 +64,12 @@ export interface SaveAppConfigCommand extends Command<AppEvent> {
 
 export interface LoadFolderMetaCommand extends Command<AppEvent> {
     type: CommandType.LoadFolderMeta;
-    appConfig: AppConfig;
+    config: SkyboxConfig;
 }
 
 export interface DownloadFileCommand extends Command<AppEvent> {
     type: CommandType.DownloadFile;
-    appConfig: AppConfig;
+    config: SkyboxConfig;
     fileNode: FileTreeNode_File;
 }
 

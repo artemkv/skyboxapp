@@ -42,29 +42,37 @@ const HomePage: React.FC<HomePageProps> = (props) => {
     return <ConfigView appConfig={inAppState.appConfig} dispatch={dispatch} />;
   }
 
-  // TODO: better error view
-  if (inAppState.state == InAppState.FolderMetaLoadingFailed
-  ) {
-    return <div>ERROR: {inAppState.err}</div>
-  }
-
-  if (inAppState.view.type == ViewType.FilePreview) {
+  if (inAppState.state == InAppState.Ready &&
+    inAppState.view.type == ViewType.FilePreview) {
     if (inAppState.view.content) {
       return <TextPreview content={inAppState.view.content} dispatch={dispatch} />
     }
   }
 
-  const folder = inAppState.view.folder;
-  if (!folder) {
-    return <div>404 Not found</div>
-  }
+  let content = <div></div>;
 
-  let showProgress = false;
-  if (inAppState.view.type == ViewType.FolderView && inAppState.view.pendingProgress) {
-    showProgress = true;
-  }
-  if (inAppState.view.type == ViewType.FilePreview && !inAppState.view.content) {
-    showProgress = true;
+  // TODO: better error view
+  if (inAppState.state == InAppState.FolderMetaLoadingFailed
+  ) {
+    content = <div className='error-view'>ERROR: {inAppState.err}</div>;
+  } else {
+    const folder = inAppState.view.folder;
+    if (!folder) {
+      return <div className='error-view'>404 Not found</div>
+    }
+
+    let showProgress = false;
+    if (inAppState.view.type == ViewType.FolderView && inAppState.view.pendingProgress) {
+      showProgress = true;
+    }
+    if (inAppState.view.type == ViewType.FilePreview && !inAppState.view.content) {
+      showProgress = true;
+    }
+
+    content = <FolderView
+      pendingDownload={showProgress}
+      folder={folder}
+      dispatch={dispatch} />;
   }
 
   const onSettingsClick = () => {
@@ -86,10 +94,7 @@ const HomePage: React.FC<HomePageProps> = (props) => {
 
     </div>
     <div className="home-content">
-      <FolderView
-        pendingDownload={showProgress}
-        folder={folder}
-        dispatch={dispatch} />
+      {content}
     </div>
     <div className="home-footer"></div>
   </div>;

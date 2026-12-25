@@ -1,37 +1,35 @@
 // Config
 
-export interface SkyboxConfig {
-    bucket: string;
-    deviceId: string;
-    secret: string;
-}
-
 export interface AwsConfig {
     region: string;
     accessKey: string;
     secretKey: string;
 }
 
+export interface SkyboxConfig {
+    awsConfig: AwsConfig,
+    bucket: string;
+    deviceId: string;
+    secret: string;
+}
+
 export interface AppConfig {
     pinCode: string;
-    awsConfig: AwsConfig;
-    // TODO: should support multiple configs for multiple device ids
-    // TODO: and being able to switch between devices
-    skyboxConfigs: SkyboxConfig;
+    skyboxConfigs: SkyboxConfig[];
 }
 
 export const EmptyAppConfig: AppConfig = {
     pinCode: "",
-    awsConfig: {
-        region: "",
-        accessKey: "",
-        secretKey: "",
-    },
-    skyboxConfigs: {
+    skyboxConfigs: [{
+        awsConfig: {
+            region: "",
+            accessKey: "",
+            secretKey: "",
+        },
         bucket: "",
         deviceId: "",
         secret: ""
-    }
+    }]
 }
 
 // File tree

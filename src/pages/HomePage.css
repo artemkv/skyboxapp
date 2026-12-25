@@ -67,3 +67,8 @@ a:active {
     width: 28px;
     height: 28px;
 }
+
+.error-view {
+    padding: 32px;
+    color: red;
+}

@@ -2,7 +2,7 @@ import { CommandType, DownloadFileCommand } from "../commands";
 import { decrypt, deriveMasterKey } from "../crypto";
 import { EventType } from "../events";
 import { getFileStats, PATH_SEPARATOR, saveFile } from "../fsconnect";
-import { AppConfig, FileMeta, FileTreeNode_File } from "../model";
+import { FileMeta, FileTreeNode_File, SkyboxConfig } from "../model";
 import { downloadObject, getFileMeta } from "../s3connect";
 
 const SKYBOX_LOCAL_FOLDER = "Skybox";
@@ -46,10 +46,10 @@ const makeLocalFilePath = (deviceId: string, fullPath: string[], fileName: strin
     return `${folder}${PATH_SEPARATOR}${fileName}`
 }
 
-export const DownloadFile = (seq: number, appConfig: AppConfig, fileNode: FileTreeNode_File): DownloadFileCommand => ({
+export const DownloadFile = (seq: number, config: SkyboxConfig, fileNode: FileTreeNode_File): DownloadFileCommand => ({
     seq,
     type: CommandType.DownloadFile,
-    appConfig,
+    config,
     fileNode,
     execute: async (dispatch) => {
         const fullPath = fileNode.fullPath;
@@ -59,8 +59,7 @@ export const DownloadFile = (seq: number, appConfig: AppConfig, fileNode: FileTr
 
         try {
             // get local file stats
-            const localPath = makeLocalFilePath(
-                appConfig.skyboxConfigs.deviceId, fullPath, fileName);
+            const localPath = makeLocalFilePath(config.deviceId, fullPath, fileName);
             const stats = await getFileStats(localPath);
 
             // TODO: check etag
@@ -80,9 +79,9 @@ export const DownloadFile = (seq: number, appConfig: AppConfig, fileNode: FileTr
             // get file metadata
             // console.log("Retrieving file metadata");
             const fileMetaResult = await getFileMeta(
-                appConfig.awsConfig,
-                appConfig.skyboxConfigs.bucket,
-                appConfig.skyboxConfigs.deviceId,
+                config.awsConfig,
+                config.bucket,
+                config.deviceId,
                 objectKey);
             const { fileNonce,
                 fileEncryptionKeyEncrypted,
@@ -92,7 +91,7 @@ export const DownloadFile = (seq: number, appConfig: AppConfig, fileNode: FileTr
             // TODO: salt should be random and be stored on the account
             // console.log("Deriving master key");
             const masterKey = deriveMasterKey(
-                appConfig.skyboxConfigs.secret, "saltsaltsaltsalt");
+                config.secret, "saltsaltsaltsalt");
 
             // decrypt file key
             // console.log("Decrypting file key");
@@ -104,9 +103,9 @@ export const DownloadFile = (seq: number, appConfig: AppConfig, fileNode: FileTr
             // get raw bytes
             // console.log("Downloading encrypted file");
             const bytes = await downloadObject(
-                appConfig.awsConfig,
-                appConfig.skyboxConfigs.bucket,
-                appConfig.skyboxConfigs.deviceId,
+                config.awsConfig,
+                config.bucket,
+                config.deviceId,
                 objectKey);
 
             // decrypt file

@@ -111,7 +111,8 @@ export const handleAppConfigLoaded = (
             appConfig: event.appConfig
         }
     };
-    return [newState, LoadFolderMeta(nextCommandSeq, event.appConfig)];
+    // TODO: pick the right device
+    return [newState, LoadFolderMeta(nextCommandSeq, event.appConfig.skyboxConfigs[0])];
 };
 
 export const handleAppConfigLoadingFailed = (
@@ -176,7 +177,8 @@ export const handleAppConfigSavingFailed = (
 export const handleAppConfigEditRequested = (
     state: AppState,
 ): [AppState, AppCommand] => {
-    if (state.inAppState.state == InAppState.Ready) {
+    if (state.inAppState.state == InAppState.FolderMetaLoadingFailed ||
+        state.inAppState.state == InAppState.Ready) {
         const newState: AppState = {
             ...state,
             inAppState: {
@@ -317,7 +319,8 @@ export const handleFileDownloadRequested = (
             }
         };
         return [newState,
-            DownloadFile(nextCommandSeq, state.inAppState.appConfig, event.fileNode)];
+            // TODO: pick the right device
+            DownloadFile(nextCommandSeq, state.inAppState.appConfig.skyboxConfigs[0], event.fileNode)];
     }
     return JustState(state);
 };

@@ -1,7 +1,7 @@
 import { CommandType, LoadFolderMetaCommand } from "../commands";
 import { EventType } from "../events";
 import { loadFolderMeta, saveFolderMeta } from "../fsconnect";
-import { AppConfig, FolderMeta } from "../model";
+import { FolderMeta, SkyboxConfig } from "../model";
 import { downloadFolderMeta, FolderMetaResultType } from "../s3connect";
 
 export interface FolderMetaCached {
@@ -27,21 +27,21 @@ const loadFromCache = async (folderMetaCacheFileName: string): Promise<FolderMet
     }
 }
 
-export const LoadFolderMeta = (seq: number, appConfig: AppConfig): LoadFolderMetaCommand => ({
+export const LoadFolderMeta = (seq: number, config: SkyboxConfig): LoadFolderMetaCommand => ({
     seq,
     type: CommandType.LoadFolderMeta,
-    appConfig,
+    config,
     execute: async (dispatch) => {
         try {
             // try loading from cache first
-            const folderMetaCacheFileName = `${appConfig.skyboxConfigs.deviceId}_foldermeta.json`;
+            const folderMetaCacheFileName = `${config.deviceId}_foldermeta.json`;
             const metaCache = await loadFromCache(folderMetaCacheFileName);
 
             // retrieve folder meta from cloud, if changed
             const folderMetaResult = await downloadFolderMeta(
-                appConfig.awsConfig,
-                appConfig.skyboxConfigs.bucket,
-                appConfig.skyboxConfigs.deviceId,
+                config.awsConfig,
+                config.bucket,
+                config.deviceId,
                 metaCache.etag);
 
             // got new meta
