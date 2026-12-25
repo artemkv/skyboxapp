@@ -27,8 +27,6 @@ Security
 
 - Add settings screen
 - Allow saving settings as JSON (with validation), 1 JSON per device
-- Allow selecting active device
-- Use those settings to connect to S3
 - Store settings encrypted
 - Derive encryption key from pin
 - Ask for pin on startup
@@ -42,3 +40,10 @@ Preview
 Offline
 
 - cache folder metadata on the device, and use if offline
+
+Multiple devices
+
+- --Allow selecting active device--
+- --Use those settings to connect to S3--
+- When you switch in the subfolder, the path breaks
+- Does not remember last selected device
