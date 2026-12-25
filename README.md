@@ -19,6 +19,17 @@ npx @capacitor/assets generate
 npx cap open android
 ```
 
+## Debug over WiFi
+
+```
+adb devices
+adb tcpip 5555
+adb connect 192.168.0.20:5555
+npx cap run android
+
+npx cap run android --target 192.168.0.20:5555
+```
+
 ## Release checklist
 
 ```

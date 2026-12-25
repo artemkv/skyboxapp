@@ -7,3 +7,63 @@ a:active {
     text-decoration: none;
     cursor: pointer;
 }
+
+.home-container {
+    height: 100%;
+
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 32px 60px 1fr 30px 24px;
+}
+
+.home-header {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+
+    display: flex;
+    flex-direction: row;
+
+    padding-left: 6%;
+    padding-right: 6%;
+}
+
+.home-content {
+    grid-column: 1 / 2;
+    grid-row: 3 / 4;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.home-footer {
+    grid-column: 1 / 2;
+    grid-row: 4 / 5;
+}
+
+.header-panel-left {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.header-panel-right {
+    flex: 1;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+}
+
+.header-icon-container {
+    background-color: var(--page-color);
+    padding: 8px;
+    display: flex;
+}
+
+.header-icon {
+    width: 28px;
+    height: 28px;
+}

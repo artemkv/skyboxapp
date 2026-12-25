@@ -6,6 +6,8 @@ import ProgressIndicator from '../components/ProgressIndicator';
 import FolderView from '../components/FolderView';
 import ConfigView from '../components/ConfigView';
 import TextPreview from '../components/TextPreview';
+import { settingsOutline } from 'ionicons/icons';
+import { IonIcon } from '@ionic/react';
 
 interface HomePageProps {
   inAppState: InAppStateCurrent;
@@ -56,10 +58,25 @@ const HomePage: React.FC<HomePageProps> = (props) => {
   }
 
   // TODO: rename pendingDownload
-  return <FolderView
-    pendingDownload={showProgress}
-    folder={folder}
-    dispatch={dispatch} />;
+  return <div className='home-container'>
+    <div className="home-header">
+      <div className="header-panel-left">
+      </div>
+      <div className="header-panel-right">
+        <button className="header-icon-container">
+          <IonIcon className="header-icon" icon={settingsOutline} />
+        </button>
+      </div>
+
+    </div>
+    <div className="home-content">
+      <FolderView
+        pendingDownload={showProgress}
+        folder={folder}
+        dispatch={dispatch} />
+    </div>
+    <div className="home-footer"></div>
+  </div>;
 };
 
 export default HomePage;

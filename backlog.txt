@@ -2,6 +2,8 @@ General
 
 - --Now we retrieve metadata for every folder--
 - Show file sizes
+- Spaces in folders break the UI
+- Need to be able to refresh
 
 Download
 
@@ -15,6 +17,7 @@ Download
     - but by same logic, you could also do that to force re-download
 - Allow downloading the complete folder
 - Show errors
+- Large files siliently crash the app right now. I think it goes OOM
 
 UI
 
