@@ -544,9 +544,9 @@ export const toFileTree = (folderMeta: FolderMeta): FileTreeNode_Folder => {
     return root;
 }
 
+// path comes from URL, so it's decoded
 // TODO: written by AI
 // TODO: brush it up and unit-test
-// TODO: fails on spaces, so need to make sure to decode the url
 const getFolder = (path: string, fileTree: FileTreeNode): FileTreeNode_Folder | undefined => {
     if (!path) {
         return fileTree as FileTreeNode_Folder;
@@ -554,7 +554,8 @@ const getFolder = (path: string, fileTree: FileTreeNode): FileTreeNode_Folder | 
 
     const parts = path
         .split("/")
-        .filter(Boolean);
+        .filter(Boolean)
+        .map(decodeURIComponent);
 
     let current: FileTreeNode_Folder = fileTree as FileTreeNode_Folder;
 

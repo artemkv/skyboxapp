@@ -1,8 +1,8 @@
 General
 
 - --Now we retrieve metadata for every folder--
+- --Spaces in folders break the UI--
 - Show file sizes
-- Spaces in folders break the UI
 - Need to be able to refresh
 
 Download
